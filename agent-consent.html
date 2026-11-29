@@ -37,8 +37,6 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
 <section id="issued" class="hidden">
 <h2 id="tokenHeading"></h2>
 <p id="tokenInfo" class="muted"></p>
-<div class="token" id="token"></div>
-<p><button id="copy" type="button"></button></p>
 </section>
 </section>
 </main>
@@ -70,7 +68,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       consent:'Wyrażam zgodę na przetwarzanie moich danych osobowych przez Alinę Szaputko w celu obsługi rezerwacji, płatności i organizacji sesji. Dane niezbędne do tych celów mogą być przekazywane dostawcom usług technicznych, płatniczych i kalendarzowych zgodnie z polityką prywatności. Pole dotyczące celu sesji jest opcjonalne, a jego treść nie jest wysyłana do systemu rezerwacji. Zgodę mogę wycofać, pisząc na adres: gorbachovaalina@gmail.com.',
       confirm:'Potwierdzam dane i zgodę',loading:'Weryfikowanie linku…',expired:'Link jest nieprawidłowy, został użyty lub wygasł. Poproś asystenta o wysłanie nowego.',error:'Nie udało się potwierdzić zgody. Spróbuj ponownie lub poproś o nowy link.',
       issued:'Zgoda została potwierdzona',tokenInfo:'Zgoda została potwierdzona. Wróć do rozmowy z asystentem i napisz, że potwierdziłaś zgodę. Nie musisz kopiować żadnego kodu.',
-      copy:'Wróć do rozmowy',copied:'Wróć do rozmowy',consentLink:'Zasady rezerwacji',privacyLink:'Polityka prywatności',pl:'Polski',ru:'Rosyjski',min:'60 minut'
+      consentLink:'Zasady rezerwacji',privacyLink:'Polityka prywatności',pl:'Polski',ru:'Rosyjski',min:'60 minut'
     },
     ru: {
       heading:'Подтверждение данных и согласия',intro:'Проверь правильность данных записи. На этом этапе встреча ещё не бронируется и оплата не производится.',
@@ -80,7 +78,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       confirm:'Подтвердить данные и согласие',loading:'Проверяем ссылку…',expired:'Ссылка недействительна, уже использована или срок её действия истёк. Попросите ассистента отправить новую.',
       error:'Не удалось подтвердить согласие. Попробуйте ещё раз или запросите новую ссылку.',issued:'Согласие подтверждено',
       tokenInfo:'Согласие подтверждено. Вернись в чат с ассистентом и напиши, что подтвердила согласие.',
-      copy:'Вернуться в чат',copied:'Вернуться в чат',consentLink:'Правила записи',privacyLink:'Политика конфиденциальности',pl:'Польский',ru:'Русский',min:'60 минут'
+      consentLink:'Правила записи',privacyLink:'Политика конфиденциальности',pl:'Польский',ru:'Русский',min:'60 минут'
     }
   };
   function setText(id,value){$(id).textContent=value;}
@@ -104,7 +102,6 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       setText('consentText',x.consent);setText('confirm',x.confirm);
       ['accepted','rulesAccepted','privacyAccepted'].forEach(id=>$(id).addEventListener('change',()=>{$('confirm').disabled=!( $('accepted').checked && $('rulesAccepted').checked && $('privacyAccepted').checked );}));
       $('confirm').addEventListener('click',confirm);
-      $('copy').addEventListener('click',()=>history.back());
       $('loading').className='hidden';$('content').className='';
     }catch(e){showError(t.pl.expired+' / '+t.ru.expired);}
   }
@@ -117,8 +114,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       if(!response.ok||data.confirmed!==true)throw new Error('confirm');
       setText('heading',t[language].issued);setText('message','');
       setText('tokenHeading',t[language].issued);setText('tokenInfo',t[language].tokenInfo);
-      setText('token',t[language].tokenInfo);setText('copy',t[language].copy);
-      $('issued').className='';$('confirm').className='hidden';$('accepted').disabled=true;$('token').className='hidden';
+      $('issued').className='';$('confirm').className='hidden';$('accepted').disabled=true;
       history.replaceState(null,'',location.pathname);
     }catch(e){setText('message',t[language].error);$('message').className='error';$('confirm').disabled=false;}
   }
