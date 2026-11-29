@@ -90,7 +90,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
     if(!API){showError('Invalid confirmation link / Неверная ссылка');return;}
     if(!/^[A-Za-z0-9_-]{40,60}$/.test(pendingToken)){showError('Invalid or expired link / Неверная или просроченная ссылка');return;}
     try{
-      const response=await fetch(API+'?token='+encodeURIComponent(pendingToken),{cache:'no-store',referrerPolicy:'no-referrer'});
+      const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({action:'details',pendingToken})});
       const data=await response.json();
       if(!response.ok||!data.booking)throw new Error('expired');
       language=data.booking.interfaceLanguage==='ru'?'ru':'pl';
