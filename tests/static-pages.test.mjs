@@ -28,7 +28,9 @@ test('consent page never renders or offers to copy a bearer token', async () => 
   assert.match(html, /Вернись в чат с ассистентом/);
   assert.doesNotMatch(html, /id="token"|id="copy"|skopiuj.*token|copy.*token|скопируй.*токен|копировать.*токен/i);
   assert.doesNotMatch(html, /history\.back/);
-  assert.match(html, /booking\.psychologwroclaw\.org\/api\/agent-checkout/);\n  assert.match(html, /host === 'booking\.psychologwroclaw\.org'/);\n  assert.doesNotMatch(html, /[?&](?:token|pendingToken)=/i);
+  assert.match(html, /booking\.psychologwroclaw\.org\/api\/agent-checkout/);
+  assert.match(html, /host === 'booking\.psychologwroclaw\.org'/);
+  assert.doesNotMatch(html, /[?&](?:token|pendingToken)=/i);
 });
 
 test('booking-change page sends its fragment token only in POST bodies', async () => {
@@ -36,7 +38,8 @@ test('booking-change page sends its fragment token only in POST bodies', async (
   assert.match(html, /location\.hash/);
   assert.match(html, /history\.replaceState/);
   assert.match(html, /JSON\.stringify\(\{action,token/);
-  assert.match(html, /booking\.psychologwroclaw\.org/);\n  assert.match(html, /booking-backend-kappa-drab\.vercel\.app/);
+  assert.match(html, /booking\.psychologwroclaw\.org/);
+  assert.match(html, /booking-backend-kappa-drab\.vercel\.app/);
   assert.match(html, /Выбери свободную дату и время/);
   assert.doesNotMatch(html, /Выберите|Вашу запись|Ваше время/);
   assert.doesNotMatch(html, /[?&](?:token|change_token)=/i);
