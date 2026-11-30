@@ -44,11 +44,11 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
 (() => {
   const params = new URLSearchParams(location.hash.replace(/^#/, ''));
   function resolveApiUrl() {
-    const candidate = params.get('api') || 'https://booking-backend-kappa-drab.vercel.app/api/agent-checkout';
+    const candidate = params.get('api') || 'https://booking.psychologwroclaw.org/api/agent-checkout';
     const url = new URL(candidate);
     const host = url.hostname.toLowerCase();
     const previewHost = /^booking-backend-[a-z0-9-]+-alinaszaputko-psychs-projects\.vercel\.app$/.test(host);
-    const productionHost = host === 'booking-backend-kappa-drab.vercel.app';
+    const productionHost = host === 'booking.psychologwroclaw.org' || host === 'booking-backend-kappa-drab.vercel.app';
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.search || url.hash ||
         url.pathname !== '/api/agent-checkout' || !(productionHost || previewHost)) {
       throw new Error('Untrusted confirmation API address.');
