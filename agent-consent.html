@@ -37,20 +37,18 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
 <section id="issued" class="hidden">
 <h2 id="tokenHeading"></h2>
 <p id="tokenInfo" class="muted"></p>
-<div class="token" id="token"></div>
-<p><button id="copy" type="button"></button></p>
 </section>
 </section>
 </main>
 <script>
 (() => {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(location.hash.replace(/^#/, ''));
   function resolveApiUrl() {
-    const candidate = params.get('api') || 'https://booking-backend-kappa-drab.vercel.app/api/agent-checkout';
+    const candidate = params.get('api') || 'https://booking.psychologwroclaw.org/api/agent-checkout';
     const url = new URL(candidate);
     const host = url.hostname.toLowerCase();
     const previewHost = /^booking-backend-[a-z0-9-]+-alinaszaputko-psychs-projects\.vercel\.app$/.test(host);
-    const productionHost = host === 'booking-backend-kappa-drab.vercel.app';
+    const productionHost = host === 'booking.psychologwroclaw.org' || host === 'booking-backend-kappa-drab.vercel.app';
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.search || url.hash ||
         url.pathname !== '/api/agent-checkout' || !(productionHost || previewHost)) {
       throw new Error('Untrusted confirmation API address.');
@@ -69,18 +67,18 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       rules:'Przeczytałam/em i akceptuję zasady rezerwacji oraz anulowania.',rulesText:'Potwierdzam, że zapoznałam/em się z zasadami rezerwacji i anulowania i je akceptuję.',privacy:'Zapoznałam/em się z polityką prywatności.',privacyText:'Potwierdzam, że zapoznałam/em się z polityką prywatności.',
       consent:'Wyrażam zgodę na przetwarzanie moich danych osobowych przez Alinę Szaputko w celu obsługi rezerwacji, płatności i organizacji sesji. Dane niezbędne do tych celów mogą być przekazywane dostawcom usług technicznych, płatniczych i kalendarzowych zgodnie z polityką prywatności. Pole dotyczące celu sesji jest opcjonalne, a jego treść nie jest wysyłana do systemu rezerwacji. Zgodę mogę wycofać, pisząc na adres: gorbachovaalina@gmail.com.',
       confirm:'Potwierdzam dane i zgodę',loading:'Weryfikowanie linku…',expired:'Link jest nieprawidłowy, został użyty lub wygasł. Poproś asystenta o wysłanie nowego.',error:'Nie udało się potwierdzić zgody. Spróbuj ponownie lub poproś o nowy link.',
-      issued:'Zgoda została potwierdzona',tokenInfo:'Skopiuj ten jednorazowy token i wklej go w rozmowie z asystentem, który pomaga Ci w rezerwacji. Token jest ważny przez 30 minut i działa wyłącznie dla pokazanych wyżej danych.',
-      copy:'Kopiuj token',copied:'Skopiowano',consentLink:'Zasady rezerwacji',privacyLink:'Polityka prywatności',pl:'Polski',ru:'Rosyjski',min:'60 minut'
+      issued:'Zgoda została potwierdzona',tokenInfo:'Zgoda została potwierdzona. Wróć do rozmowy z asystentem i napisz, że potwierdziłaś zgodę. Nie musisz kopiować żadnego kodu.',
+      consentLink:'Zasady rezerwacji',privacyLink:'Polityka prywatności',pl:'Polski',ru:'Rosyjski',min:'60 minut'
     },
     ru: {
-      heading:'Подтверждение данных и согласия',intro:'Проверьте правильность данных записи. На этом этапе встреча ещё не бронируется и оплата не производится.',
+      heading:'Подтверждение данных и согласия',intro:'Проверь правильность данных записи. На этом этапе встреча ещё не бронируется и оплата не производится.',
       name:'Имя и фамилия',email:'Электронная почта',date:'Дата',time:'Время',consultation:'Язык консультации',duration:'Продолжительность',price:'Стоимость',
       rules:'Я ознакомился/ознакомилась и принимаю правила записи и отмены.',rulesText:'Подтверждаю, что ознакомился/ознакомилась с правилами записи и отмены и принимаю их.',privacy:'Я ознакомился/ознакомилась с политикой конфиденциальности.',privacyText:'Подтверждаю, что ознакомился/ознакомилась с политикой конфиденциальности.',
       consent:'Я даю согласие на обработку моих персональных данных Алиной Шапутко для обработки записи, оплаты и организации сессии. Необходимые для этих целей данные могут передаваться поставщикам технических, платёжных и календарных услуг в соответствии с политикой конфиденциальности. Поле о цели сессии необязательное, и его содержание не отправляется в систему записи. Согласие можно отозвать, написав на адрес: gorbachovaalina@gmail.com.',
       confirm:'Подтвердить данные и согласие',loading:'Проверяем ссылку…',expired:'Ссылка недействительна, уже использована или срок её действия истёк. Попросите ассистента отправить новую.',
       error:'Не удалось подтвердить согласие. Попробуйте ещё раз или запросите новую ссылку.',issued:'Согласие подтверждено',
-      tokenInfo:'Скопируйте одноразовый токен и отправьте его ассистенту, который помогает с записью. Токен действует 30 минут и привязан только к указанным выше данным.',
-      copy:'Скопировать токен',copied:'Скопировано',consentLink:'Правила записи',privacyLink:'Политика конфиденциальности',pl:'Польский',ru:'Русский',min:'60 минут'
+      tokenInfo:'Согласие подтверждено. Вернись в чат с ассистентом и напиши, что подтвердила согласие.',
+      consentLink:'Правила записи',privacyLink:'Политика конфиденциальности',pl:'Польский',ru:'Русский',min:'60 минут'
     }
   };
   function setText(id,value){$(id).textContent=value;}
@@ -90,7 +88,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
     if(!API){showError('Invalid confirmation link / Неверная ссылка');return;}
     if(!/^[A-Za-z0-9_-]{40,60}$/.test(pendingToken)){showError('Invalid or expired link / Неверная или просроченная ссылка');return;}
     try{
-      const response=await fetch(API+'?token='+encodeURIComponent(pendingToken),{cache:'no-store',referrerPolicy:'no-referrer'});
+      const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({action:'details',pendingToken})});
       const data=await response.json();
       if(!response.ok||!data.booking)throw new Error('expired');
       language=data.booking.interfaceLanguage==='ru'?'ru':'pl';
@@ -104,7 +102,6 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       setText('consentText',x.consent);setText('confirm',x.confirm);
       ['accepted','rulesAccepted','privacyAccepted'].forEach(id=>$(id).addEventListener('change',()=>{$('confirm').disabled=!( $('accepted').checked && $('rulesAccepted').checked && $('privacyAccepted').checked );}));
       $('confirm').addEventListener('click',confirm);
-      $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('token').textContent);setText('copy',x.copied);}catch{setText('copy',x.copy);}});
       $('loading').className='hidden';$('content').className='';
     }catch(e){showError(t.pl.expired+' / '+t.ru.expired);}
   }
@@ -114,10 +111,9 @@ button:disabled{opacity:.5;cursor:not-allowed}.token{overflow-wrap:anywhere;padd
       const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'no-referrer',
         body:JSON.stringify({action:'confirm',pendingToken,accepted:$('accepted').checked,rulesAccepted:$('rulesAccepted').checked,privacyAccepted:$('privacyAccepted').checked})});
       const data=await response.json();
-      if(!response.ok||!data.consentToken)throw new Error('confirm');
+      if(!response.ok||data.confirmed!==true)throw new Error('confirm');
       setText('heading',t[language].issued);setText('message','');
       setText('tokenHeading',t[language].issued);setText('tokenInfo',t[language].tokenInfo);
-      setText('token',data.consentToken);setText('copy',t[language].copy);
       $('issued').className='';$('confirm').className='hidden';$('accepted').disabled=true;
       history.replaceState(null,'',location.pathname);
     }catch(e){setText('message',t[language].error);$('message').className='error';$('confirm').disabled=false;}
