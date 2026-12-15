@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Alina Szaputko — Agent Discovery (Poppy + AI Catalog + ARD)
- * Description: Publishes Poppy 1.0, AI Catalog 1.0 and ARD 0.9 discovery manifests for Alina Szaputko's psychology practice.
- * Version: 1.0.1
+ * Description: Publishes Poppy 1.0, AI Catalog 0.9 and ARD 0.91 discovery manifests for Alina Szaputko's psychology practice.
+ * Version: 1.0.2
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -113,7 +113,7 @@ function azp_agent_discovery_entries() {
 /** AI Catalog 1.0 document, published at /.well-known/ai-catalog.json. */
 function azp_ai_catalog_manifest() {
     return array(
-        'specVersion' => '1.0',
+        'specVersion' => '0.9',
         'host'        => array(
             'displayName' => 'Alina Szaputko — Psychology Practice',
             'identifier'  => 'psychologwroclaw.org',
@@ -123,7 +123,7 @@ function azp_ai_catalog_manifest() {
     );
 }
 
-/** ARD 0.9 proposal manifest, published at /.well-known/ard.json. */
+/** ARD 0.91 proposal manifest, published at /.well-known/ard.json. */
 function azp_ard_manifest() {
     $entries = azp_agent_discovery_entries();
     foreach ( $entries as &$entry ) {
@@ -134,7 +134,7 @@ function azp_ard_manifest() {
     unset( $entry );
 
     return array(
-        'specVersion' => '1.0',
+        'specVersion' => '0.91',
         'host'        => array(
             'displayName' => 'Alina Szaputko — Psychology Practice',
             'identifier'  => 'psychologwroclaw.org',
@@ -196,6 +196,7 @@ add_action( 'parse_request', 'azp_agent_discovery_serve', 0 );
 
 /** Advertise the AI Catalog to agents visiting ordinary HTML pages. */
 function azp_agent_discovery_head_link() {
+    echo '<link rel="ard" href="https://psychologwroclaw.org/.well-known/ard.json" type="application/json" />' . "\n";
     echo '<link rel="ai-catalog" href="https://psychologwroclaw.org/.well-known/ai-catalog.json" type="application/ai-catalog+json" />' . "\n";
 }
 add_action( 'wp_head', 'azp_agent_discovery_head_link', 1 );
