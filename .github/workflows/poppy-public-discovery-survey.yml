@@ -1,0 +1,63 @@
+name: Poppy public discovery survey
+
+on:
+  push:
+    branches:
+      - agent-discovery-poppy-v1-20261215
+
+permissions:
+  contents: read
+
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Check out official Poppy implementation kit
+        uses: actions/checkout@v4
+        with:
+          repository: personal-agent-protocol/personal-agent-protocol
+          path: personal-agent-protocol
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18'
+
+      - name: Run read-only official Poppy survey
+        run: |
+          node personal-agent-protocol/kit/company/validate/index.ts survey https://psychologwroclaw.org --json
+
+      - name: Verify the two live production MCP Server Cards
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const checks = [
+            {
+              url: 'https://booking.psychologwroclaw.org/api/mcp-directory/server-card',
+              name: 'org.psychologwroclaw/alina-szaputko-practice-information',
+              remote: 'https://booking.psychologwroclaw.org/api/mcp-directory',
+            },
+            {
+              url: 'https://booking.psychologwroclaw.org/api/mcp/server-card',
+              name: 'org.psychologwroclaw/alina-szaputko-online-booking',
+              remote: 'https://booking.psychologwroclaw.org/api/mcp',
+            },
+          ];
+          for (const check of checks) {
+            const response = await fetch(check.url, { redirect: 'manual' });
+            if (response.status !== 200) throw new Error(`${check.url}: HTTP ${response.status}`);
+            if (!response.headers.get('content-type')?.startsWith('application/mcp-server-card+json')) {
+              throw new Error(`${check.url}: wrong content type`);
+            }
+            const card = await response.json();
+            if (card.name !== check.name || card.remotes?.[0]?.url !== check.remote ||
+                card.remotes?.[0]?.type !== 'streamable-http') {
+              throw new Error(`${check.url}: unexpected server card content`);
+            }
+            console.log(`PASS ${check.url} → ${card.name}`);
+          }
+          NODE
