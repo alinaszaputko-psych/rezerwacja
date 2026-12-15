@@ -27,6 +27,7 @@ jobs:
           mkdir -p /tmp/alina-agent-discovery/alina-agent-discovery
           cp alina-agent-discovery.php /tmp/alina-agent-discovery/alina-agent-discovery/alina-agent-discovery.php
           cd /tmp/alina-agent-discovery
+          rm -f "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip"
           zip -X -9 -qr "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip" alina-agent-discovery
           unzip -t "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip"
           stat -c '%s bytes' "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip"
