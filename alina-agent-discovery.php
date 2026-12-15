@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Alina Szaputko — Agent Discovery (Poppy + AI Catalog + ARD)
  * Description: Publishes Poppy 1.0, AI Catalog 0.9 and ARD 0.91 discovery manifests for Alina Szaputko's psychology practice.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -110,8 +110,17 @@ function azp_agent_discovery_entries() {
     );
 }
 
-/** AI Catalog 1.0 document, published at /.well-known/ai-catalog.json. */
+/** AI Catalog 0.9 release-candidate document, published at /.well-known/ai-catalog.json. */
 function azp_ai_catalog_manifest() {
+    $entries = azp_agent_discovery_entries();
+    foreach ( $entries as &$entry ) {
+        // AI Catalog v0.9 does not standardize ARD's semantic query fields.
+        // Keep the catalog entries within the AI Catalog vocabulary; the
+        // richer discovery signals remain available in the ARD manifest.
+        unset( $entry['representativeQueries'], $entry['capabilities'] );
+    }
+    unset( $entry );
+
     return array(
         'specVersion' => '0.9',
         'host'        => array(
@@ -119,7 +128,7 @@ function azp_ai_catalog_manifest() {
             'identifier'  => 'psychologwroclaw.org',
             'documentationUrl' => 'https://psychologwroclaw.org/ai-directory-support/',
         ),
-        'entries' => azp_agent_discovery_entries(),
+        'entries' => $entries,
     );
 }
 
@@ -127,18 +136,16 @@ function azp_ai_catalog_manifest() {
 function azp_ard_manifest() {
     $entries = azp_agent_discovery_entries();
     foreach ( $entries as &$entry ) {
-        // ARD describes publisher identity through the domain-anchored URN;
-        // its manifest entry schema does not define AI Catalog's publisher object.
+        // ARD v0.91 uses the domain-anchored URN for publisher authority.
+        // Its ARD entries do not need the AI Catalog publisher object.
         unset( $entry['publisher'] );
+        $entry['@context'] = 'https://agenticresourcediscovery.org/context/v1';
     }
     unset( $entry );
 
+    // ARD's well-known manifest requires only the entries array; other
+    // top-level terms are transport-defined and ignored by ARD consumers.
     return array(
-        'specVersion' => '0.91',
-        'host'        => array(
-            'displayName' => 'Alina Szaputko — Psychology Practice',
-            'identifier'  => 'psychologwroclaw.org',
-        ),
         'entries' => $entries,
     );
 }
