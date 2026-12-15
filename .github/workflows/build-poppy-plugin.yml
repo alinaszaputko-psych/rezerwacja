@@ -1,0 +1,46 @@
+name: Build Alina agent discovery plugin ZIP
+
+on:
+  push:
+    branches:
+      - agent-discovery-poppy-v1-20261215
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: agent-discovery-poppy-v1-20261215
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build WordPress plugin archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/alina-agent-discovery
+          mkdir -p /tmp/alina-agent-discovery/alina-agent-discovery
+          cp alina-agent-discovery.php /tmp/alina-agent-discovery/alina-agent-discovery/alina-agent-discovery.php
+          cd /tmp/alina-agent-discovery
+          zip -X -9 -qr "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip" alina-agent-discovery
+          unzip -t "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip"
+          stat -c '%s bytes' "$GITHUB_WORKSPACE/downloads/alina-agent-discovery-poppy.zip"
+
+      - name: Commit generated archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/alina-agent-discovery-poppy.zip
+          if git diff --cached --quiet; then
+            echo "Archive is already current."
+            exit 0
+          fi
+          git commit -m "Build WordPress plugin ZIP from validated discovery source"
+          git push origin HEAD:agent-discovery-poppy-v1-20261215
