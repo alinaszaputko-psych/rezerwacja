@@ -39,11 +39,6 @@ function azp_poppy_discovery_manifest() {
                 'url'         => 'https://booking.psychologwroclaw.org/api/mcp',
                 'description' => 'Client-authorised booking and management for individual 60-minute online consultations for adult women in Polish or Russian. Use only when the user explicitly asks to book and has selected an available time. The client must personally confirm the exact details through the consent email and complete payment on Stripe Checkout. A checkout session is not a confirmed appointment: verify that paid and confirmed are both true. Cancellation or rescheduling requires the user’s explicit request and personal email confirmation. Do not collect symptoms, diagnoses, clinical history, or other health information. In-person appointments and session packages are not bookable through this API.',
             ),
-            array(
-                'type'        => 'openapi',
-                'url'         => 'https://booking.psychologwroclaw.org/openapi/agent-booking.yaml',
-                'description' => 'Provider-independent API description for the public professional profile, current online availability, client-consented booking, Stripe Checkout verification, and appointment cancellation or rescheduling requests.',
-            ),
         ),
     );
 }
